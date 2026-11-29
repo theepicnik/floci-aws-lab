@@ -20,11 +20,11 @@ provider "aws" {
   }
 }
 
-# resource "aws_instance" "floci_test" {
-#   ami           = "ami-alpine"
-#   instance_type = "t3.micro"
+resource "aws_instance" "nikhil-ec2" {
+  ami           = "ami-alpine"
+  instance_type = "t3.micro"
 
-#   tags = {
-#     Name = "floci-cli-test"
-#   }
-# }
+  tags = {
+    Name = "nikhil-ec2"
+  }
+}
