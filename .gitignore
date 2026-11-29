@@ -1,7 +1,5 @@
 # Local Terraform working directory and binaries
 .terraform/
-*.tfstate
-*.tfstate.*
 *.tfvars
 *.tfvars.json
 crash.log
