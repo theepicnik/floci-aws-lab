@@ -1,0 +1,11 @@
+# Local Terraform working directory and binaries
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+*.tfplan
+.terraform.lock.hcl
+
+# Keep .terraform.lock.hcl tracked so CI/CD uses consistent provider versions
