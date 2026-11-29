@@ -20,11 +20,11 @@ provider "aws" {
   }
 }
 
-# resource "aws_instance" "nikhil-ec2" {
-#   ami           = "ami-alpine"
-#   instance_type = "t3.micro"
+resource "aws_instance" "nikhil-ec2" {
+  ami           = "ami-alpine"
+  instance_type = "t3.micro"
 
-#   tags = {
-#     Name = "nikhil-ec2"
-#   }
-# }
+  tags = {
+    Name = "nikhil-ec2"
+  }
+}
