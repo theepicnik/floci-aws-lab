@@ -1,6 +1,6 @@
 # Floci AWS Lab — Terraform & GitHub Actions CI/CD (Self-Hosted Windows Runner)
 
-An end-to-end lab setup for practicing Infrastructure-as-Code (IaC) CI/CD with **Floci** (local AWS emulator on `http://localhost:4566`), **Terraform**, a **Windows self-hosted GitHub Actions runner**, **Pull Request branch governance (`CODEOWNERS` + Rulesets)**, and **shared Terraform state** for collaboration (such as with `@KD2Code`).
+An end-to-end lab setup for practicing Infrastructure-as-Code (IaC) CI/CD with **Floci** (local AWS emulator on `http://localhost:4566`), **Terraform**, a **Windows self-hosted GitHub Actions runner**, **Pull Request branch governance (**`CODEOWNERS` **+ Rulesets)**, and **shared Terraform state** for collaboration (such as with `@KD2Code`).
 
 > **Lab Note:** This guide is tailored for a local learning lab running against Floci on a Windows machine with state tracked in Git via a Personal Access Token (PAT). Never store real cloud credentials, production secrets, or sensitive values in `terraform.tfstate` inside a repository—especially a public one.
 
@@ -18,7 +18,7 @@ An end-to-end lab setup for practicing Infrastructure-as-Code (IaC) CI/CD with *
 ## Prerequisites
 
 1. **GitHub Account & Repository:** A GitHub repository (e.g., `floci-aws-lab`) with collaborator access configured (e.g., `@KD2Code`).
-2. **Windows Host with VS Code:** Windows machine with **VS Code**, **Git for Windows**, and **PowerShell (`pwsh`)** installed.
+2. **Windows Host with VS Code:** Windows machine with **VS Code**, **Git for Windows**, and **PowerShell (**`pwsh`**)** installed.
 3. **Terraform CLI:** Installed and available on your Windows `PATH` (`terraform version`).
 4. **AWS CLI (optional, for inspection):** Installed and available on `PATH` (`aws --version`) to inspect Floci resources via `--endpoint-url=http://localhost:4566`.
 5. **Floci Emulator:** Running and reachable at `http://localhost:4566`.
@@ -102,14 +102,14 @@ terraform validate
 
 ### Step 3: Set Up the Windows Self-Hosted GitHub Actions Runner
 
-1. On **github.com**, open your repository and go to **Settings > Actions > Runners > New self-hosted runner**.
+1. On **github.com**, open your repository and go to **Settings &gt; Actions &gt; Runners &gt; New self-hosted runner**.
 2. Select **Windows** and **x64**, then follow the download and configuration commands in PowerShell (for example, inside `C:\actions-runner`).
 3. During `./config.cmd`:
    - Enter your repository URL and registration token.
    - Give the runner a clear name (for example, `NIKHIL-PC`).
    - Accept the default work folder (`_work`) or specify your preferred folder.
    - Choose to configure it as a **Windows service** and start it so it stays online in the background.
-4. Verify in **Settings > Actions > Runners** on GitHub that your runner shows **Idle** (online).
+4. Verify in **Settings &gt; Actions &gt; Runners** on GitHub that your runner shows **Idle** (online).
 
 ---
 
@@ -117,18 +117,18 @@ terraform validate
 
 GitHub only shows a Personal Access Token once when you create it, so copy it immediately into your GitHub repository secret.
 
-1. Click your profile avatar in the top-right of **github.com** > **Settings** > **Developer settings** > **Personal access tokens**.
+1. Click your profile avatar in the top-right of **github.com** &gt; **Settings** &gt; **Developer settings** &gt; **Personal access tokens**.
 2. Choose **Fine-grained tokens** (recommended) or **Tokens (classic)** and click **Generate new token**:
-   - **Fine-grained token:** Name it (e.g., `floci-lab-state-push`), set expiration, select **Only select repositories** > `floci-aws-lab`, and under **Repository permissions**, set **Contents** to **Read and write**.
+   - **Fine-grained token:** Name it (e.g., `floci-lab-state-push`), set expiration, select **Only select repositories** &gt; `floci-aws-lab`, and under **Repository permissions**, set **Contents** to **Read and write**.
    - **Classic token:** Select the `repo` scope.
 3. Copy the generated token immediately.
-4. In your repository on **github.com**, go to **Settings > Secrets and variables > Actions**, click **New repository secret**, name it `GH_PAT`, paste the token, and save.
+4. In your repository on **github.com**, go to **Settings &gt; Secrets and variables &gt; Actions**, click **New repository secret**, name it `GH_PAT`, paste the token, and save.
 
 ---
 
 ### Step 5: Configure Branch Protection (`protect-main` Ruleset)
 
-1. Go to **Settings > Rules > Rulesets** and create (or edit) the `protect-main` ruleset targeting `main`.
+1. Go to **Settings &gt; Rules &gt; Rulesets** and create (or edit) the `protect-main` ruleset targeting `main`.
 2. Enable rules such as:
    - **Require a pull request before merging** (and required approvals / code owner review as desired).
    - **Require status checks to pass before merging** and add `terraform-plan`.
@@ -213,26 +213,35 @@ jobs:
 ### Step 7: End-to-End Workflow & Collaborator Testing
 
 1. **Create a feature branch and open a PR:**
+
    ```powershell
    git checkout -b feat/initial-infra
    git add .
    git commit -m "feat: add Floci Terraform config and CI/CD workflow"
    git push -u origin feat/initial-infra
    ```
-2. **Review `terraform-plan`:** Open a Pull Request to `main` on GitHub. Confirm `terraform-plan` runs on your self-hosted runner and inspect the plan output in the workflow run's **Summary** tab (which reads from `$env:GITHUB_STEP_SUMMARY`).
+2. **Review** `terraform-plan`**:** Open a Pull Request to `main` on GitHub. Confirm `terraform-plan` runs on your self-hosted runner and inspect the plan output in the workflow run's **Summary** tab (which reads from `$env:GITHUB_STEP_SUMMARY`).
 3. **Approve and merge:** Once approved, merge the PR into `main`. `terraform-apply` runs on your runner, creates the EC2 instance in Floci, updates `terraform.tfstate` inside the runner workspace, and pushes `terraform.tfstate` back to `main`.
 4. **Sync local workspace:**
+
    ```powershell
    git checkout main
    git pull origin main
    terraform state list
    ```
-5. **Collaborator test (`@KD2Code`):** Have your collaborator pull `main`, create a branch adding a second EC2 instance, and open a PR. Because `terraform.tfstate` is tracked in `main`, `terraform-plan` recognizes the existing instance and plans to add only the new instance.
+5. **Collaborator test (**`@KD2Code`**):** Have your collaborator pull `main`, create a branch adding a second EC2 instance, and open a PR. Because `terraform.tfstate` is tracked in `main`, `terraform-plan` recognizes the existing instance and plans to add only the new instance.
 
 ---
 
 ## Helpful Notes & Next Steps
 
 - **SSH into Floci EC2 instances:** Floci emulates AWS APIs rather than running live virtual machine hypervisors with SSH daemons; use the AWS CLI against `http://localhost:4566` to inspect simulated resources, or test real SSH on a live AWS EC2 instance / VM.
-- **Terraform Enterprise / HCP Terraform `runs-on:`:** When delegating execution to Terraform Enterprise or HCP Terraform, GitHub Actions often uses a runner such as `ubuntu-latest` (or an enterprise runner) to trigger remote runs, whereas keeping a self-hosted runner is useful when the GitHub Actions job itself needs direct network access to local/private endpoints like Floci.
+- **Terraform Enterprise / HCP Terraform** `runs-on:`**:** When delegating execution to Terraform Enterprise or HCP Terraform, GitHub Actions often uses a runner such as `ubuntu-latest` (or an enterprise runner) to trigger remote runs, whereas keeping a self-hosted runner is useful when the GitHub Actions job itself needs direct network access to local/private endpoints like Floci.
 - **Policy as Code:** For free policy enforcement in pull requests, export a JSON plan (`terraform show -json tfplan > tfplan.json`) and evaluate rules using tools such as **Conftest (OPA)** or **Checkov** (or test policies locally with the Sentinel CLI).
+
+---
+
+## Contributors
+
+- **Nikhil Tamhankar** — [Github](https://github.com/theepicnik) * [Email](mailto:iamnik.mailme@gmail.com)
+- **Kalidas Chavan** — [Github](https://github.com/KD2Code) * [Email](mailto:chavank.sup@gmail.com)
