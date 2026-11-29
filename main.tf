@@ -28,3 +28,12 @@ resource "aws_instance" "nikhil-ec2" {
     Name = "nikhil-ec2"
   }
 }
+
+resource "aws_instance" "KD-ec2" {
+  ami           = "ami-alpine"
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "KD-ec2"
+  }
+}
