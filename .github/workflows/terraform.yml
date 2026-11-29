@@ -25,10 +25,10 @@ jobs:
 
       - name: Terraform Plan
         run: |
-          terraform plan -no-color -out=tfplan | Tee-Object -Variable planOutput
+          terraform plan -no-color -out=tfplan | Tee-Object -FilePath tfplan.txt
           "### Terraform Plan Output" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
           '```hcl' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-          $planOutput \vert{} Out-File -FilePath$env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          Get-Content -Path tfplan.txt | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 
   terraform-apply:
